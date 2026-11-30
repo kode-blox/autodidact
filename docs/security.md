@@ -45,4 +45,4 @@ Each AutoDidact deployment serves one learner. An external authentication gatewa
 
 The repository's [security policy](https://github.com/kode-blox/autodidact/blob/main/SECURITY.md) covers supported versions and private vulnerability reporting.
 
-[Architecture](./architecture.md) explains the reader and storage model. [Self-hosting](./self-hosting.md) covers authentication, storage configuration, and backups.
+[Architecture](/architecture) explains the reader and storage model. [Self-hosting](/self-hosting) covers authentication, storage configuration, and backups.

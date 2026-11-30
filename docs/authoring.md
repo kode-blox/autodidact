@@ -3,7 +3,7 @@ title: Authoring and publishing courses
 description: Create and publish courses, lessons, and browser experiments.
 ---
 
-The image ships the courses from `content/courses`. Keep your own courses in a directory you can mount read-only in its place. See [Self-hosting](./self-hosting.md) for the course and asset mounts.
+The image ships the courses from `content/courses`. Keep your own courses in a directory you can mount read-only in its place. See [Self-hosting](/self-hosting) for the course and asset mounts.
 
 Use `course.md` for course entries, `module.md` for module entries, and Markdown directly inside `lessons/` directories. Put course images and downloads under `public/course-assets/` and link to them with URLs such as `/course-assets/setup.png`. Quote numeric-looking IDs in YAML.
 

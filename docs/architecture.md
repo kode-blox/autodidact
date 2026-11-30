@@ -17,7 +17,7 @@ Course structure and permanent authored IDs determine navigation. Fumadocs searc
 
 Each course has a permanent ID and ordered module IDs. Modules have course-scoped IDs and ordered lesson IDs. Lessons contain their permanent ID, course ID, title, and Markdown. The ordered lists define membership and sequence.
 
-Course IDs are unique across the project; module and lesson IDs are unique within their course. Authored identities determine collection IDs and learner-state keys. File paths, titles, order, and content revisions do not determine persistence identity. Publication validates raw authored IDs before collection deduplication, then checks references, single membership, rendered heading anchors, and assets. [Course authoring](./authoring.md) describes the source format and published URL rules.
+Course IDs are unique across the project; module and lesson IDs are unique within their course. Authored identities determine collection IDs and learner-state keys. File paths, titles, order, and content revisions do not determine persistence identity. Publication validates raw authored IDs before collection deduplication, then checks references, single membership, rendered heading anchors, and assets. [Course authoring](/authoring) describes the source format and published URL rules.
 
 ## Learner state
 
@@ -35,6 +35,6 @@ External authentication protects the entire application origin, including pages,
 
 Experiments have dedicated responses with a CSP sandbox and are embedded in sandboxed frames without same-origin permission. The response-level sandbox also applies when an experiment URL is opened directly. Experiment scripts cannot access learner data or application storage.
 
-The runtime image contains the Next.js standalone server, its traced runtime dependencies, course sources, and reader assets. Separate read-only mounts can replace the courses and the files in `public/course-assets`. Learner state survives container replacement in the external bucket. The readiness endpoint checks read access to the bucket without writing objects. Kubernetes deployments use one replica and the `Recreate` strategy so old and new application processes do not overlap. [Self-hosting](./self-hosting.md) covers storage configuration, authentication, backups, and contributor checks.
+The runtime image contains the Next.js standalone server, its traced runtime dependencies, course sources, and reader assets. Separate read-only mounts can replace the courses and the files in `public/course-assets`. Learner state survives container replacement in the external bucket. The readiness endpoint checks read access to the bucket without writing objects. Kubernetes deployments use one replica and the `Recreate` strategy so old and new application processes do not overlap. [Self-hosting](/self-hosting) covers storage configuration, authentication, backups, and contributor checks.
 
-See [Security](./security.md) for the deployment's trust boundaries and controls.
+See [Security](/security) for the deployment's trust boundaries and controls.

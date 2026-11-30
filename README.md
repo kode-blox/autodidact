@@ -36,9 +36,9 @@ docker run --detach --name autodidact --env-file .env --publish 127.0.0.1:8080:8
 docker logs autodidact
 ```
 
-The default local address is <http://127.0.0.1:8080>. Supply external authentication covering the entire origin before making it reachable from other devices. See [self-hosting](docs/content/docs/self-hosting.md) for updates and backups.
+The default local address is <http://127.0.0.1:8080>. Supply external authentication covering the entire origin before making it reachable from other devices. See [self-hosting](docs/self-hosting.md) for updates and backups.
 
-To replace the bundled files, use the [optional course and asset mounts](docs/content/docs/self-hosting.md#optional-course-and-asset-mounts). Restart the reader after changing mounted files.
+To replace the bundled files, use the [optional course and asset mounts](docs/self-hosting.md#optional-course-and-asset-mounts). Restart the reader after changing mounted files.
 
 ## Docker image
 
@@ -46,11 +46,13 @@ The image uses Node 26.13.0 on Debian Trixie slim. Dependency installation, the 
 
 The server listens on port 8080. The image does not define a Docker health check; `/api/health` is available for deployment-level monitoring. Runtime secrets are excluded from the build context and supplied through environment variables.
 
-Release workflows publish the reader to `ghcr.io/kode-blox/autodidact` and its Helm chart to `oci://ghcr.io/kode-blox/charts/autodidact`. See the [self-hosting guide](docs/content/docs/self-hosting.md) for the image and chart configuration. Third-party dependencies retain their own licenses and notices.
+Release workflows publish the reader to `ghcr.io/kode-blox/autodidact` and its Helm chart to `oci://ghcr.io/kode-blox/charts/autodidact`. See the [self-hosting guide](docs/self-hosting.md) for the image and chart configuration. Third-party dependencies retain their own licenses and notices.
 
 ## Documentation
 
-The Fumadocs site in `docs/` covers [self-hosting](docs/content/docs/self-hosting.md), [course authoring](docs/content/docs/authoring.md), [architecture](docs/content/docs/architecture.md), and [security](docs/content/docs/security.md). See the [docs workspace](docs/README.md) to preview and build the static site.
+The [AutoDidact documentation](https://autodidact.kodeblox.com) covers [self-hosting](docs/self-hosting.md), [course authoring](docs/authoring.md), [architecture](docs/architecture.md), and [security](docs/security.md).
+
+Edit pages and navigation in `docs/` and assets in `docs/public/`. The `kode-blox/website` repository builds and publishes the site. To preview changes, set `DOCS_SITE=autodidact` in the website checkout and follow its [local development instructions](https://github.com/kode-blox/website#local-development).
 
 The [security policy](SECURITY.md) covers supported versions and private vulnerability reporting.
 
