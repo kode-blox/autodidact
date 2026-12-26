@@ -31,7 +31,7 @@ The standalone Docker image runs AutoDidact as one application server and stores
 Copy `.env.example` to `.env` and configure storage and the browser-facing origin.
 
 ```sh
-docker build -t autodidact .
+docker build -f Containerfile -t autodidact .
 docker run --detach --name autodidact --env-file .env --publish 127.0.0.1:8080:8080 autodidact
 docker logs autodidact
 ```

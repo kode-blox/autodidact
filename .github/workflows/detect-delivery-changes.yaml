@@ -56,7 +56,7 @@ jobs:
         with:
           base-ref: ${{ steps.event-range.outputs.base-ref }}
           head-ref: ${{ steps.event-range.outputs.head-ref }}
-          pattern: '^(?:Dockerfile|\.dockerignore|package\.json|package-lock\.json|VERSION|next\.config\.js|source\.config\.ts|instrumentation\.ts|proxy\.ts|postcss\.config\.js|tsconfig\.json|(?:app|components|content/courses|lib|server|public)/.+)$'
+          pattern: '^(?:Containerfile|\.dockerignore|package\.json|package-lock\.json|VERSION|next\.config\.js|source\.config\.ts|instrumentation\.ts|proxy\.ts|postcss\.config\.js|tsconfig\.json|(?:app|components|content/courses|lib|server|public)/.+)$'
 
       - id: chart
         name: Detect chart changes

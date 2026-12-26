@@ -29,7 +29,7 @@ The image runs the Next.js standalone server on port `8080`.
 From the repository root, after editing `.env`:
 
 ```sh
-docker build -t autodidact .
+docker build -f Containerfile -t autodidact .
 docker run --detach --name autodidact --env-file .env --publish 127.0.0.1:8080:8080 autodidact
 docker logs autodidact
 ```
@@ -115,7 +115,7 @@ npm run build
 npm run test:integration
 ```
 
-Local builds use the normal Next.js production output, served from the checkout by `npm start`. The Docker build sets `AUTODIDACT_BUILD_STANDALONE=1` to emit the standalone server and copies its browser assets in the Dockerfile. Run integration tests after a normal local build; they launch the Next.js production server.
+Local builds use the normal Next.js production output, served from the checkout by `npm start`. `Containerfile` sets `AUTODIDACT_BUILD_STANDALONE=1` to emit the standalone server and copies its browser assets into the runtime image. Run integration tests after a normal local build; they launch the Next.js production server.
 
 Core tests cover storage and learner-state behavior without live storage credentials. The Node integration test in `tests/integration/learner-state.test.ts` exercises the built application against a local S3 test server. It restarts the app sequentially to verify persisted state and makes no live storage calls. These tests verify application behavior and request handling; live provider compatibility should also be checked against a disposable bucket before deployment.
 
