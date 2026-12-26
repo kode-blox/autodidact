@@ -65,7 +65,9 @@ export async function compileCourseCollections(directory: string, publicUrls: st
       throw error;
     }
 
-    for (const item of children.sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const item of children.sort((a, b) => {
+      return a.name.localeCompare(b.name);
+    })) {
       const filename = path.join(folder, item.name);
 
       if (item.isSymbolicLink()) {
@@ -102,7 +104,9 @@ export async function compileCourseCollections(directory: string, publicUrls: st
       courses: defineCollections({
         type: 'doc',
         dir: directory,
-        schema: (context) => courseCollectionSchema(context, publicUrls),
+        schema: (context) => {
+          return courseCollectionSchema(context, publicUrls);
+        },
         postprocess: { includeProcessedMarkdown: true, valueToExport: ['authoredLinks'] },
       }),
       modules: defineCollections({
@@ -122,9 +126,15 @@ export async function compileCourseCollections(directory: string, publicUrls: st
 
   async function compile<Entry extends Pick<AsyncDocCollectionEntry, 'load'>>(entries: Entry[]) {
     // Finish outstanding compilation before a failed reload can start another attempt.
-    const results = await Promise.allSettled(entries.map(async (entry) => ({ ...entry, ...(await entry.load()) })));
+    const results = await Promise.allSettled(
+      entries.map(async (entry) => {
+        return { ...entry, ...(await entry.load()) };
+      }),
+    );
     return results.map((result) => {
-      if (result.status === 'rejected') throw result.reason;
+      if (result.status === 'rejected') {
+        throw result.reason;
+      }
       return result.value;
     });
   }

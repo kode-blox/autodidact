@@ -51,7 +51,9 @@ test(
     try {
       let ready = false;
       for (let i = 0; i < 200; i++) {
-        if (child.exitCode !== null) throw new Error(output);
+        if (child.exitCode !== null) {
+          throw new Error(output);
+        }
         try {
           if ((await fetch(origin + '/llms.txt')).status === 200) {
             ready = true;
@@ -67,7 +69,9 @@ test(
       assert.equal(homeResponse.status, 200);
       const home = await homeResponse.text();
       assert.deepEqual(
-        [...home.matchAll(/<a\b[^>]*\bhref="(\/courses\/[^"/]+)"/g)].map((match) => match[1]),
+        [...home.matchAll(/<a\b[^>]*\bhref="(\/courses\/[^"/]+)"/g)].map((match) => {
+          return match[1];
+        }),
         ['/courses/getting-started'],
       );
       assert.match(home, /Getting Started with AutoDidact/);
@@ -89,10 +93,16 @@ test(
       assert.equal(searchResponse.status, 200);
       const searchResults = (await searchResponse.json()) as { url: string }[];
       assert.ok(
-        searchResults.some((result) => result.url === '/courses/getting-started/track-your-progress#resume-reading'),
+        searchResults.some((result) => {
+          return result.url === '/courses/getting-started/track-your-progress#resume-reading';
+        }),
         'Expected a searchable lesson heading',
       );
-      assert.ok(searchResults.every((result) => result.url.startsWith('/courses/getting-started/')));
+      assert.ok(
+        searchResults.every((result) => {
+          return result.url.startsWith('/courses/getting-started/');
+        }),
+      );
       const favicon = await fetch(origin + '/favicon.svg');
       assert.equal(favicon.status, 200);
       assert.match(favicon.headers.get('content-type') ?? '', /image\/svg\+xml/);
@@ -152,9 +162,11 @@ test(
         assert.equal((await fetch(origin + route)).status, 404, route);
       }
     } finally {
-      if (child.exitCode === null)
+      if (child.exitCode === null) {
         await new Promise<void>((resolve) => {
-          const timer = setTimeout(() => child.kill('SIGKILL'), 3000);
+          const timer = setTimeout(() => {
+            return child.kill('SIGKILL');
+          }, 3000);
           timer.unref();
           child.once('exit', () => {
             clearTimeout(timer);
@@ -162,6 +174,7 @@ test(
           });
           child.kill();
         });
+      }
     }
   },
 );

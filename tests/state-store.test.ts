@@ -7,8 +7,12 @@ import type { Resource, NoteValue } from '@/lib/learner-types';
 import { startS3Server } from '@/tests/helpers/s3-server';
 
 function winner(results: PromiseSettledResult<Resource<NoteValue>>[]) {
-  const successes = results.filter((result) => result.status === 'fulfilled');
-  const failures = results.filter((result) => result.status === 'rejected');
+  const successes = results.filter((result) => {
+    return result.status === 'fulfilled';
+  });
+  const failures = results.filter((result) => {
+    return result.status === 'rejected';
+  });
   assert.equal(successes.length, 1);
   assert.equal(failures.length, 1);
   assert.ok(failures[0].reason instanceof StateConflict);
@@ -81,7 +85,9 @@ test('S3 learner documents preserve state across clients and reject competing no
       null,
     );
     const other = await store.write('other-course', 'lesson', 'note', 0, { text: 'other' }, { text: '' });
-    for (const client of clients) client.destroy();
+    for (const client of clients) {
+      client.destroy();
+    }
     const restarted = open();
     assert.deepEqual(await restarted.read('course', 'lesson', 'note', { text: '' }), updated);
     assert.deepEqual(await restarted.read('course', 'lesson', 'completion', { completed: false }), completion);
@@ -98,7 +104,9 @@ test('S3 learner documents preserve state across clients and reject competing no
     );
     assert.deepEqual(server.errors, []);
   } finally {
-    clients.forEach((client) => client.destroy());
+    clients.forEach((client) => {
+      return client.destroy();
+    });
     await server.close();
   }
 });
@@ -106,9 +114,13 @@ test('S3 learner documents preserve state across clients and reject competing no
 test('completion is per lesson and repeated same-target actions do not create conflicts or versions', async () => {
   const objects = new Map<string, { value: unknown; etag: string }>();
   const documents: DocumentStore = {
-    read: async (key) => structuredClone(objects.get(key) ?? null),
+    read: async (key) => {
+      return structuredClone(objects.get(key) ?? null);
+    },
     write: async (key, value, expectedEtag) => {
-      if ((objects.get(key)?.etag ?? null) !== expectedEtag) return false;
+      if ((objects.get(key)?.etag ?? null) !== expectedEtag) {
+        return false;
+      }
       objects.set(key, { value: structuredClone(value), etag: String(Number(expectedEtag ?? 0) + 1) });
       return true;
     },
@@ -147,7 +159,9 @@ test('malformed persisted learner state fails without overwriting it', async () 
   ];
   for (const value of malformed) {
     const documents: DocumentStore = {
-      read: async () => ({ value, etag: 'etag' }),
+      read: async () => {
+        return { value, etag: 'etag' };
+      },
       write: async () => {
         assert.fail('Corrupt state must not be overwritten.');
       },

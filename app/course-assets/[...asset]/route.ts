@@ -29,20 +29,26 @@ const imageTypes = new Map([
 
 export async function GET(_request: Request, { params }: RouteContext<'/course-assets/[...asset]'>) {
   const publication = await getCoursePublication();
-  if (!publication.externalEnabled) notFound();
+  if (!publication.externalEnabled) {
+    notFound();
+  }
 
   const { asset } = await params;
   const url = '/course-assets/' + asset.map(encodeURIComponent).join('/');
   const bytes = publication.assets.get(url);
   const headers = new Headers({ 'Cache-Control': 'private, no-store' });
-  if (!bytes) return new Response(null, { status: 404, headers });
+  if (!bytes) {
+    return new Response(null, { status: 404, headers });
+  }
 
   const extension = extname(asset.at(-1) ?? '')
     .slice(1)
     .toLowerCase();
   const imageType = imageTypes.get(extension);
   headers.set('Content-Type', imageType ?? 'application/octet-stream');
-  if (!imageType) headers.set('Content-Disposition', 'attachment');
+  if (!imageType) {
+    headers.set('Content-Disposition', 'attachment');
+  }
   headers.set('Content-Security-Policy', "sandbox; default-src 'none'");
   headers.set('X-Content-Type-Options', 'nosniff');
   return new Response(bytes, { headers });

@@ -57,7 +57,9 @@ function navigateDocument(url: string) {
 const documentRouter = {
   push: navigateDocument,
 
-  refresh: () => location.reload(),
+  refresh: () => {
+    return location.reload();
+  },
 };
 
 function useDocumentRouter() {
@@ -172,13 +174,14 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
     const heading =
       Array.from(
         document.querySelectorAll<HTMLElement>('[data-lesson-prose] :is(h1, h2, h3, h4, h5, h6)[id]'),
-      ).findLast(
-        (element) =>
+      ).findLast((element) => {
+        return (
           headingIds.includes(element.id) &&
           !element.closest('details:not([open]) > :not(summary:first-of-type)') &&
           element.getClientRects().length > 0 &&
-          element.getBoundingClientRect().top < 180,
-      )?.id ?? null;
+          element.getBoundingClientRect().top < 180
+        );
+      })?.id ?? null;
     return { lessonId, heading };
   }, [headingIds, lessonId]);
 
@@ -244,7 +247,11 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
     [base],
   );
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    return () => {
+      return clearTimeout(timer.current);
+    };
+  }, []);
 
   const save = useCallback(
     async function saveChanges(): Promise<boolean> {
@@ -341,14 +348,14 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
           return;
         }
 
-        setState((previous) =>
-          previous
+        setState((previous) => {
+          return previous
             ? {
                 ...ls,
                 completion: ls.completion.version >= previous.completion.version ? ls.completion : previous.completion,
               }
-            : ls,
-        );
+            : ls;
+        });
 
         setAvailable(true);
 
@@ -409,7 +416,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
   }, [panel]);
 
   useEffect(() => {
-    const hasPendingNote = () => dirty.current || saving.current !== null;
+    const hasPendingNote = () => {
+      return dirty.current || saving.current !== null;
+    };
     const before = (event: BeforeUnloadEvent) => {
       if (hasPendingNote()) {
         event.preventDefault();
@@ -466,7 +475,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
 
       // Capture the point before awaiting notes, since a dialog can move focus.
       const readingPoint = currentReadingPoint();
-      const destination = lessonIds.find((id) => url.pathname === `/courses/${courseId}/${id}`);
+      const destination = lessonIds.find((id) => {
+        return url.pathname === `/courses/${courseId}/${id}`;
+      });
       const heading = headingFromHash(url.hash);
       const destinationPoint = destination ? { lessonId: destination, heading } : readingPoint;
 
@@ -536,7 +547,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
       }
 
       clearTimeout(resumeTimer.current);
-      resumeTimer.current = setTimeout(() => void saveResume(currentReadingPoint()), 900);
+      resumeTimer.current = setTimeout(() => {
+        return void saveResume(currentReadingPoint());
+      }, 900);
     };
 
     window.addEventListener('wheel', active, { passive: true });
@@ -597,14 +610,18 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
         <div className="flex gap-2">
           <button
             className="cursor-pointer rounded-[0.4rem] border border-fd-border px-3 py-2"
-            onClick={() => setPanel('notes')}
+            onClick={() => {
+              return setPanel('notes');
+            }}
           >
             Notes{dirty.current ? ' •' : ''}
           </button>
           {experiments.length > 0 && (
             <button
               className="cursor-pointer rounded-[0.4rem] border border-fd-border px-3 py-2"
-              onClick={() => setPanel('experiment')}
+              onClick={() => {
+                return setPanel('experiment');
+              }}
             >
               Experiments
             </button>
@@ -614,7 +631,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
           className="cursor-pointer rounded-[0.4rem] border border-fd-border px-3 py-2 disabled:cursor-default disabled:opacity-50 aria-pressed:text-fd-primary"
           disabled={!available}
           aria-pressed={state?.completion.value.completed ?? false}
-          onClick={() => void toggleCompletion()}
+          onClick={() => {
+            return void toggleCompletion();
+          }}
         >
           {state?.completion.value.completed ? '✓ Completed' : 'Mark complete'}
         </button>
@@ -630,8 +649,12 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
           panel === 'experiment' ? 'w-[min(1100px,100%)]' : 'w-[min(500px,100%)]',
         )}
         ref={dialog}
-        onCancel={() => setPanel(null)}
-        onClose={() => setPanel(null)}
+        onCancel={() => {
+          return setPanel(null);
+        }}
+        onClose={() => {
+          return setPanel(null);
+        }}
         aria-labelledby="panel-title"
       >
         <header className="sticky top-0 z-1 flex items-center justify-between border-b border-fd-border bg-fd-background px-6 py-[1.2rem]">
@@ -641,7 +664,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
           <button
             className="cursor-pointer rounded-[0.4rem] border border-fd-border px-3 py-2"
             aria-label="Close panel"
-            onClick={() => setPanel(null)}
+            onClick={() => {
+              return setPanel(null);
+            }}
           >
             ✕
           </button>
@@ -665,9 +690,15 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
                   // The in-flight write can change the saved text even if this edit restores the old value.
                   dirty.current =
                     blocked.current || saving.current !== null || text.current !== note.current?.value.text;
-                  if (!blocked.current) setStatus(dirty.current ? 'Unsaved changes' : 'Saved');
+                  if (!blocked.current) {
+                    setStatus(dirty.current ? 'Unsaved changes' : 'Saved');
+                  }
                   clearTimeout(timer.current);
-                  if (text.current.length <= MAX_NOTE_LENGTH) timer.current = setTimeout(() => void save(), 700);
+                  if (text.current.length <= MAX_NOTE_LENGTH) {
+                    timer.current = setTimeout(() => {
+                      return void save();
+                    }, 700);
+                  }
                 }}
                 placeholder="What do you want to remember?"
               />
@@ -716,7 +747,9 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
               {dirty.current && !conflict && !noteTooLong && (
                 <button
                   className="cursor-pointer rounded-[0.4rem] border border-fd-border px-3 py-2"
-                  onClick={() => void save()}
+                  onClick={() => {
+                    return void save();
+                  }}
                 >
                   Retry save
                 </button>
@@ -732,19 +765,27 @@ export default function ReaderTools({ courseId, lessonId, lessonIds, headingIds,
                 className="w-full rounded-[4px] border border-fd-border bg-fd-background p-[0.8rem]"
                 id="experiment-choice"
                 value={experiment}
-                onChange={(e) => setExperiment(e.target.value)}
+                onChange={(e) => {
+                  return setExperiment(e.target.value);
+                }}
               >
-                {experiments.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.title}
-                  </option>
-                ))}
+                {experiments.map((e) => {
+                  return (
+                    <option key={e.id} value={e.id}>
+                      {e.title}
+                    </option>
+                  );
+                })}
               </select>
               {experiment && (
                 <iframe
                   className="mt-4 h-[75dvh] w-full border border-fd-border bg-white"
                   key={experiment}
-                  title={experiments.find((e) => e.id === experiment)?.title ?? 'Interactive experiment'}
+                  title={
+                    experiments.find((e) => {
+                      return e.id === experiment;
+                    })?.title ?? 'Interactive experiment'
+                  }
                   src={`/experiments/${courseId}/${experiment}`}
                   sandbox="allow-scripts"
                 />

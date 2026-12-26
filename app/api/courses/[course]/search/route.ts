@@ -31,18 +31,26 @@ function getSearch(publication: CoursePublication, course: CourseCatalog) {
   const search = createFromSource(
     {
       ...source,
-      getPages: () => course.lessons.map((lesson) => source.getPage([course.id, lesson.id])!),
+      getPages: () => {
+        return course.lessons.map((lesson) => {
+          return source.getPage([course.id, lesson.id])!;
+        });
+      },
       // Course search links directly to lessons without navigation breadcrumbs.
-      getPageTree: () => ({ name: '', children: [] }),
+      getPageTree: () => {
+        return { name: '', children: [] };
+      },
     },
     {
-      buildIndex: (page) => ({
-        id: page.slugs.join('/'),
-        title: page.data.title,
-        description: page.data.description ?? '',
-        url: page.url,
-        structuredData: page.data.structuredData,
-      }),
+      buildIndex: (page) => {
+        return {
+          id: page.slugs.join('/'),
+          title: page.data.title,
+          description: page.data.description ?? '',
+          url: page.url,
+          structuredData: page.data.structuredData,
+        };
+      },
     },
   );
 

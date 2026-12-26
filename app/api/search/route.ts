@@ -17,7 +17,9 @@
 import { createFromSource } from 'fumadocs-core/search/server';
 import { getCoursePublication, isCourseReloadEnabled } from '@/lib/content/library';
 
-const search = createFromSource(async () => (await getCoursePublication()).source);
+const search = createFromSource(async () => {
+  return (await getCoursePublication()).source;
+});
 
 export async function GET(request: Request) {
   const response = await search.GET(request);

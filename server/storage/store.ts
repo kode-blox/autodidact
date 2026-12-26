@@ -66,8 +66,13 @@ export function storageConfig(env: Readonly<Record<string, string | undefined>> 
   };
 }
 
-export const documentKey = (...segments: string[]): string =>
-  `${segments.map((segment) => encodeURIComponent(segment)).join('/')}.json`;
+export const documentKey = (...segments: string[]): string => {
+  return `${segments
+    .map((segment) => {
+      return encodeURIComponent(segment);
+    })
+    .join('/')}.json`;
+};
 
 function errorName(error: unknown): string | undefined {
   return error && typeof error === 'object' && 'name' in error ? String(error.name) : undefined;

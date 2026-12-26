@@ -29,7 +29,9 @@ const publicationTrees = new WeakMap<CoursePublication, Root>();
 export function getPublicationTree(publication: CoursePublication): Root {
   const { source, catalog: courses } = publication;
   const cached = publicationTrees.get(publication);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const pages = new Map<string, Item>();
   function collect(nodes: Node[]) {
@@ -62,16 +64,18 @@ export function getPublicationTree(publication: CoursePublication): Root {
         icon: overview?.icon,
         children: [
           ...(overview ? [{ ...overview, name: 'Course contents' }] : []),
-          ...course.modules.map((module) => ({
-            type: 'folder' as const,
-            $id: `${treeId}:course:${course.id}:module:${module.id}`,
-            name: module.title,
-            defaultOpen: true,
-            children: module.lessons.flatMap((lesson) => {
-              const node = pages.get(lessonUrl(course.id, lesson.id));
-              return node ? [node] : [];
-            }),
-          })),
+          ...course.modules.map((module) => {
+            return {
+              type: 'folder' as const,
+              $id: `${treeId}:course:${course.id}:module:${module.id}`,
+              name: module.title,
+              defaultOpen: true,
+              children: module.lessons.flatMap((lesson) => {
+                const node = pages.get(lessonUrl(course.id, lesson.id));
+                return node ? [node] : [];
+              }),
+            };
+          }),
         ],
       };
     }),
@@ -87,12 +91,19 @@ export function createDocsLlms(getPublication: () => CoursePublication | Promise
       const { source, catalog: courses } = publication;
       return {
         ...source,
-        getPages: () =>
-          courses.flatMap((course) => [
-            source.getPage([course.id])!,
-            ...course.lessons.map((lesson) => source.getPage([course.id, lesson.id])!),
-          ]),
-        getPageTree: () => getPublicationTree(publication),
+        getPages: () => {
+          return courses.flatMap((course) => {
+            return [
+              source.getPage([course.id])!,
+              ...course.lessons.map((lesson) => {
+                return source.getPage([course.id, lesson.id])!;
+              }),
+            ];
+          });
+        },
+        getPageTree: () => {
+          return getPublicationTree(publication);
+        },
       };
     },
     {

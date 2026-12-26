@@ -25,7 +25,9 @@ const identity = {
     .string()
     .min(1)
     .regex(/^[a-zA-Z0-9_-]+$/, 'unsafe id'),
-  title: z.string().refine((value) => value.trim().length > 0, 'title must be nonempty'),
+  title: z.string().refine((value) => {
+    return value.trim().length > 0;
+  }, 'title must be nonempty'),
 };
 
 const courseId = z
@@ -111,28 +113,36 @@ export function publicAssetFiles(root: string, scope?: 'course-assets'): Map<str
 
 /** Load supporting files from the same source root as the course collection. */
 export function courseCollectionSchema(context: { path: string }, publicUrls: string[]) {
-  return courseSchema.transform((data) => ({
-    ...data,
-    publicUrls,
-    experiments: data.experiments.map((experiment) => ({
-      ...experiment,
-      html: experimentHtml(path.resolve(path.dirname(context.path), experiment.file)),
-    })),
-  }));
+  return courseSchema.transform((data) => {
+    return {
+      ...data,
+      publicUrls,
+      experiments: data.experiments.map((experiment) => {
+        return {
+          ...experiment,
+          html: experimentHtml(path.resolve(path.dirname(context.path), experiment.file)),
+        };
+      }),
+    };
+  });
 }
 
 export function lessonCollectionSchema(publicUrls: string[]) {
-  return lessonSchema.transform((data) => ({
-    ...data,
-    publicUrls,
-  }));
+  return lessonSchema.transform((data) => {
+    return {
+      ...data,
+      publicUrls,
+    };
+  });
 }
 
 export function moduleCollectionSchema(publicUrls: string[]) {
-  return moduleSchema.transform((data) => ({
-    ...data,
-    publicUrls,
-  }));
+  return moduleSchema.transform((data) => {
+    return {
+      ...data,
+      publicUrls,
+    };
+  });
 }
 
 function experimentHtml(file: string) {

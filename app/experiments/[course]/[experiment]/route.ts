@@ -19,7 +19,9 @@ import { getCoursePublication } from '@/lib/content/library';
 export async function GET(_request: Request, { params }: RouteContext<'/experiments/[course]/[experiment]'>) {
   const ids = await params;
   const publication = await getCoursePublication();
-  const experiment = publication.getCourse(ids.course)?.experiments.find((item) => item.id === ids.experiment);
+  const experiment = publication.getCourse(ids.course)?.experiments.find((item) => {
+    return item.id === ids.experiment;
+  });
 
   return experiment
     ? new Response(experiment.html, {

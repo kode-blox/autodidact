@@ -26,7 +26,11 @@ async function requireLesson(courseId: string, lessonId: string) {
     throw new HttpError(404, 'Course not found.');
   }
 
-  if (!course.lessons.some((lesson) => lesson.id === lessonId)) {
+  if (
+    !course.lessons.some((lesson) => {
+      return lesson.id === lessonId;
+    })
+  ) {
     throw new HttpError(404, 'Lesson not found.');
   }
 }

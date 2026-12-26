@@ -115,7 +115,9 @@ function sanitizeAuthoredHtml() {
 
     const compilerNodes = new Map<string, RootContent>();
     visit(tree, (node, index, parent) => {
-      if (!parent || index === undefined) return;
+      if (!parent || index === undefined) {
+        return;
+      }
 
       // Markdown cannot author MDX nodes. Accept only the exact component shape
       // produced by remarkMdxMermaid, alongside Fumadocs' compiler exports.
@@ -127,7 +129,9 @@ function sanitizeAuthoredHtml() {
         node.attributes[0].type === 'mdxJsxAttribute' &&
         node.attributes[0].name === 'chart' &&
         typeof node.attributes[0].value === 'string';
-      if (node.type !== 'mdxjsEsm' && !mermaid) return;
+      if (node.type !== 'mdxjsEsm' && !mermaid) {
+        return;
+      }
 
       const key = `compiler:${compilerNodes.size}`;
       compilerNodes.set(key, node as RootContent);
@@ -160,10 +164,12 @@ export const markdownOptions: MDXPresetOptions = {
   },
 
   // Process and sanitize authored HTML before trusted KaTeX/Shiki markup.
-  rehypePlugins: (defaults) => [
-    [rehypeRaw, { passThrough: ['mdxjsEsm', 'mdxJsxFlowElement'] }],
-    sanitizeAuthoredHtml,
-    rehypeKatex,
-    ...defaults,
-  ],
+  rehypePlugins: (defaults) => {
+    return [
+      [rehypeRaw, { passThrough: ['mdxjsEsm', 'mdxJsxFlowElement'] }],
+      sanitizeAuthoredHtml,
+      rehypeKatex,
+      ...defaults,
+    ];
+  },
 };

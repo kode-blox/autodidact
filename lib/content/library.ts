@@ -41,11 +41,15 @@ export function isCourseReloadEnabled() {
 async function snapshotAssets(documents: CompiledDocument[], files: Map<string, string>, appPublicUrls: Set<string>) {
   const assets = new Map<string, Uint8Array<ArrayBuffer>>();
   for (const document of documents) {
-    if (document.kind === 'modules') continue;
+    if (document.kind === 'modules') {
+      continue;
+    }
     for (const link of document.links) {
       const url = link.split('#', 1)[0];
       const file = files.get(url);
-      if (!file || assets.has(url)) continue;
+      if (!file || assets.has(url)) {
+        continue;
+      }
       if (appPublicUrls.has(url)) {
         throw new Error('External asset URL also exists in the app public directory: ' + url);
       }
@@ -68,7 +72,11 @@ export async function createCourseLibrary(appRoot: string, externalCoursesDir?: 
   ): CoursePublication {
     return {
       catalog,
-      getCourse: (id) => catalog.find((course) => course.id === id),
+      getCourse: (id) => {
+        return catalog.find((course) => {
+          return course.id === id;
+        });
+      },
       source: createCourseSource(collections),
       externalEnabled: externalPath !== undefined,
       isExternal: externalAssets !== undefined,
@@ -90,7 +98,9 @@ export async function createCourseLibrary(appRoot: string, externalCoursesDir?: 
       if (!(await lstat(directory)).isDirectory()) {
         throw new Error('External courses must be a directory inside the resolved checkout: ' + directory);
       }
-      if (revision === publishedRevision) return;
+      if (revision === publishedRevision) {
+        return;
+      }
 
       const files = publicAssetFiles(path.join(revision, 'public'), 'course-assets');
       const external = await compileCourseCollections(directory, [...appPublicUrls, ...files.keys()]);
@@ -125,9 +135,13 @@ export async function createCourseLibrary(appRoot: string, externalCoursesDir?: 
   }
 
   return {
-    getSnapshot: () => publication,
+    getSnapshot: () => {
+      return publication;
+    },
     refresh() {
-      if (!externalPath) return Promise.resolve();
+      if (!externalPath) {
+        return Promise.resolve();
+      }
       return (pending ??= refreshExternal(externalPath).finally(() => {
         pending = undefined;
       }));

@@ -57,7 +57,9 @@ export function validateCompiledDocuments(
 
   const membership = new Map<CompiledDocument, number>();
 
-  for (const parent of documents.filter((doc) => doc.kind !== 'lessons')) {
+  for (const parent of documents.filter((doc) => {
+    return doc.kind !== 'lessons';
+  })) {
     const field = parent.kind === 'courses' ? 'modules' : 'lessons';
     const refs = parent.data[field];
 
@@ -80,15 +82,23 @@ export function validateCompiledDocuments(
     }
   }
 
-  for (const doc of documents.filter((doc) => doc.kind !== 'courses')) {
+  for (const doc of documents.filter((doc) => {
+    return doc.kind !== 'courses';
+  })) {
     if (membership.get(doc) !== 1) {
       throw new Error(`${doc.path}: orphan or duplicate membership`);
     }
   }
 
-  const files = new Set(assetPaths.map((file) => path.resolve(file)));
+  const files = new Set(
+    assetPaths.map((file) => {
+      return path.resolve(file);
+    }),
+  );
 
-  for (const course of documents.filter((doc) => doc.kind === 'courses')) {
+  for (const course of documents.filter((doc) => {
+    return doc.kind === 'courses';
+  })) {
     const seen = new Set<string>();
 
     for (const experiment of course.data.experiments ?? []) {
@@ -112,23 +122,30 @@ export function validateCompiledDocuments(
 
   for (const doc of documents) {
     const courseId = doc.data.course ?? doc.data.id;
-    const course = documents.find((other) => other.kind === 'courses' && other.data.id === courseId)!;
+    const course = documents.find((other) => {
+      return other.kind === 'courses' && other.data.id === courseId;
+    })!;
 
     const experimentLinks = new Set(
-      (course.data.experiments ?? []).map((experiment) => `/experiments/${courseId}/${experiment.id}`),
+      (course.data.experiments ?? []).map((experiment) => {
+        return `/experiments/${courseId}/${experiment.id}`;
+      }),
     );
 
     const lessons = new Map(
       documents
-        .filter(
-          (other) =>
+        .filter((other) => {
+          return (
             (other.kind === 'lessons' && other.data.course === courseId) ||
-            (other.kind === 'courses' && other.data.id === courseId),
-        )
-        .map((other) => [
-          other.kind === 'courses' ? `/courses/${encodeURIComponent(courseId)}` : lessonUrl(courseId, other.data.id),
-          other,
-        ]),
+            (other.kind === 'courses' && other.data.id === courseId)
+          );
+        })
+        .map((other) => {
+          return [
+            other.kind === 'courses' ? `/courses/${encodeURIComponent(courseId)}` : lessonUrl(courseId, other.data.id),
+            other,
+          ];
+        }),
     );
 
     const allowedAssets = new Set([...publicUrls, ...(doc.data.publicUrls ?? [])]);
@@ -154,12 +171,13 @@ export function validateCompiledDocuments(
 
         if (!decoded.includes('\\')) {
           const resolved = path.resolve(path.dirname(doc.path), decoded);
-          target = documents.find(
-            (other) =>
+          target = documents.find((other) => {
+            return (
               other.kind !== 'modules' &&
               (other.data.course ?? other.data.id) === courseId &&
-              path.resolve(other.path) === resolved,
-          );
+              path.resolve(other.path) === resolved
+            );
+          });
         }
       }
 
@@ -171,7 +189,12 @@ export function validateCompiledDocuments(
           throw new Error(`${doc.path}: invalid encoded anchor ${url}`);
         }
 
-        if (anchor && !target.structuredData.headings.some((heading) => heading.id === anchor)) {
+        if (
+          anchor &&
+          !target.structuredData.headings.some((heading) => {
+            return heading.id === anchor;
+          })
+        ) {
           throw new Error(`${doc.path}: missing published heading anchor ${url}`);
         }
 

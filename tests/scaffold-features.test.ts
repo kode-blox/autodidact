@@ -57,8 +57,11 @@ test('public image/Markdown URLs use IDs while GitHub links follow authored path
 test('the external asset route rejects malformed URL escapes before matching filenames', (context) => {
   const original = process.env.AUTODIDACT_EXTERNAL_COURSES_DIR;
   context.after(() => {
-    if (original === undefined) delete process.env.AUTODIDACT_EXTERNAL_COURSES_DIR;
-    else process.env.AUTODIDACT_EXTERNAL_COURSES_DIR = original;
+    if (original === undefined) {
+      delete process.env.AUTODIDACT_EXTERNAL_COURSES_DIR;
+    } else {
+      process.env.AUTODIDACT_EXTERNAL_COURSES_DIR = original;
+    }
   });
   process.env.AUTODIDACT_EXTERNAL_COURSES_DIR = '/fixtures/current/courses';
 
@@ -88,23 +91,27 @@ test('native relative links and authored icons survive permanent-ID slugs', () =
   const source = loader({
     baseUrl: '/courses',
     source: fixtureSource,
-    slugs: (file) => [file.data.course, file.data.id],
+    slugs: (file) => {
+      return [file.data.course, file.data.id];
+    },
     plugins: [lucideIconsPlugin()],
   });
   const page = source.getPage(['one', 'intro'])!;
-  const RelativeLink = createRelativeLink(source, page, (props) => createElement('a', props));
+  const RelativeLink = createRelativeLink(source, page, (props) => {
+    return createElement('a', props);
+  });
   const html = renderToStaticMarkup(createElement(RelativeLink, { href: './renamed.md#heading' }, 'Next'));
   assert.match(html, /href="\/courses\/one\/permanent-id#heading"/);
   const nodes = source.getPageTree().children;
   function renderedIcons(items: typeof nodes): string {
     return items
-      .map((node) =>
-        node.type === 'folder'
+      .map((node) => {
+        return node.type === 'folder'
           ? (node.index?.icon ? renderToStaticMarkup(node.index.icon) : '') + renderedIcons(node.children)
           : node.icon
             ? renderToStaticMarkup(node.icon)
-            : '',
-      )
+            : '';
+      })
       .join('');
   }
   assert.match(renderedIcons(nodes), /lucide-book-open/);

@@ -28,22 +28,45 @@ test('a complete validated batch preserves authored identity when source folders
   const before = await validateDocuments(fixture());
   const moved = await validateDocuments(fixture('/content/renamed'));
   assert.deepEqual(
-    moved.map((doc) => [doc.kind, doc.data, doc.structuredData.headings]),
-    before.map((doc) => [doc.kind, doc.data, doc.structuredData.headings]),
+    moved.map((doc) => {
+      return [doc.kind, doc.data, doc.structuredData.headings];
+    }),
+    before.map((doc) => {
+      return [doc.kind, doc.data, doc.structuredData.headings];
+    }),
   );
   assert.notDeepEqual(
-    moved.map((doc) => doc.path),
-    before.map((doc) => doc.path),
+    moved.map((doc) => {
+      return doc.path;
+    }),
+    before.map((doc) => {
+      return doc.path;
+    }),
   );
-  const published = JSON.stringify(before.map((doc) => [doc.data, doc.structuredData.headings]));
+  const published = JSON.stringify(
+    before.map((doc) => {
+      return [doc.data, doc.structuredData.headings];
+    }),
+  );
   const invalid = fixture();
   invalid[2].source += '\n[broken](#missing)';
-  await assert.rejects(() => validateDocuments(invalid), /missing published heading/);
-  assert.equal(JSON.stringify(before.map((doc) => [doc.data, doc.structuredData.headings])), published);
+  await assert.rejects(() => {
+    return validateDocuments(invalid);
+  }, /missing published heading/);
+  assert.equal(
+    JSON.stringify(
+      before.map((doc) => {
+        return [doc.data, doc.structuredData.headings];
+      }),
+    ),
+    published,
+  );
   for (const id of [' one ', '../one']) {
     const unsafe = fixture();
     unsafe[0].source = unsafe[0].source.replace('id: one', `id: '${id}'`);
-    await assert.rejects(() => validateDocuments(unsafe), /unsafe id/);
+    await assert.rejects(() => {
+      return validateDocuments(unsafe);
+    }, /unsafe id/);
   }
 });
 
@@ -54,7 +77,9 @@ test('Fumadocs compilation tracks declared experiments and referenced public fil
     {
       path: '/content/one/course.md',
       metadata: { experiments: [{ file: 'experiments/example.html' }] },
-      addDependency: (file) => dependencies.push(file),
+      addDependency: (file) => {
+        return dependencies.push(file);
+      },
     },
   );
   assert.deepEqual(
@@ -100,12 +125,16 @@ test('experiment bytes are compiled into metadata and public asset removal canno
     documents[0].data.publicUrls = first.publicUrls;
     documents[2].data.publicUrls = [];
     documents[2].links = ['/image.svg'];
-    assert.throws(() => validateCompiledDocuments(documents), /unsafe link/);
+    assert.throws(() => {
+      return validateCompiledDocuments(documents);
+    }, /unsafe link/);
     await rm(experiment);
     const missing = courseCollectionSchema(context, updatedPublicUrls).parse(data);
     assert.equal(missing.experiments[0].html, undefined);
     documents[0].data.experiments = missing.experiments;
-    assert.throws(() => validateCompiledDocuments(documents), /missing or unsafe experiment/);
+    assert.throws(() => {
+      return validateCompiledDocuments(documents);
+    }, /missing or unsafe experiment/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -40,11 +40,15 @@ export async function startMetrics() {
       unit: 'By',
       description: 'Resident memory used by the process.',
     })
-    .addCallback((result) => result.observe(process.memoryUsage.rss()));
+    .addCallback((result) => {
+      return result.observe(process.memoryUsage.rss());
+    });
 
   meter
     .createObservableGauge('process.uptime', { unit: 's', description: 'Time since the process started.' })
-    .addCallback((result) => result.observe(process.uptime()));
+    .addCallback((result) => {
+      return result.observe(process.uptime());
+    });
 
   await exporter.startServer();
 }

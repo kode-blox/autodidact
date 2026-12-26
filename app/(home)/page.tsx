@@ -36,17 +36,19 @@ export default async function HomePage() {
               : 'Your library is empty. Add courses to the configured library folder and restart AutoDidact.'}
           </p>
         )}
-        {courses.map((course) => (
-          <Link
-            className="mt-8 block border-y border-fd-border py-8"
-            key={course.id}
-            href={'/courses/' + encodeURIComponent(course.id)}
-          >
-            <h2 className="mb-3 text-[1.5rem]">{course.title}</h2>
-            <p className="my-3 text-fd-muted-foreground">{course.description}</p>
-            <span>{course.lessons.length} lessons · Open course →</span>
-          </Link>
-        ))}
+        {courses.map((course) => {
+          return (
+            <Link
+              className="mt-8 block border-y border-fd-border py-8"
+              key={course.id}
+              href={'/courses/' + encodeURIComponent(course.id)}
+            >
+              <h2 className="mb-3 text-[1.5rem]">{course.title}</h2>
+              <p className="my-3 text-fd-muted-foreground">{course.description}</p>
+              <span>{course.lessons.length} lessons · Open course →</span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

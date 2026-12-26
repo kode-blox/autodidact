@@ -48,40 +48,50 @@ export interface CourseCatalog {
 
 export function getCompiledDocuments({ courseDocuments, moduleDocuments, lessonDocuments }: CourseCollections) {
   return [
-    ...courseDocuments.entries.map((entry) => ({
-      kind: 'courses' as const,
-      entry,
-    })),
-    ...moduleDocuments.entries.map((entry) => ({
-      kind: 'modules' as const,
-      entry,
-    })),
-    ...lessonDocuments.entries.map((entry) => ({
-      kind: 'lessons' as const,
-      entry,
-    })),
-  ].map(({ kind, entry }) => ({
-    kind,
-    path: entry.info.fullPath,
-    data: entry,
-    structuredData: entry.structuredData,
-    links: Array.isArray(entry._exports.authoredLinks) ? (entry._exports.authoredLinks as string[]) : [],
-  })) satisfies CompiledDocument[];
+    ...courseDocuments.entries.map((entry) => {
+      return {
+        kind: 'courses' as const,
+        entry,
+      };
+    }),
+    ...moduleDocuments.entries.map((entry) => {
+      return {
+        kind: 'modules' as const,
+        entry,
+      };
+    }),
+    ...lessonDocuments.entries.map((entry) => {
+      return {
+        kind: 'lessons' as const,
+        entry,
+      };
+    }),
+  ].map(({ kind, entry }) => {
+    return {
+      kind,
+      path: entry.info.fullPath,
+      data: entry,
+      structuredData: entry.structuredData,
+      links: Array.isArray(entry._exports.authoredLinks) ? (entry._exports.authoredLinks as string[]) : [],
+    };
+  }) satisfies CompiledDocument[];
 }
 
 export function createCourseCatalog(documents: CompiledDocument[]): CourseCatalog[] {
   validateCompiledDocuments(documents);
   return documents
-    .filter((doc) => doc.kind === 'courses')
+    .filter((doc) => {
+      return doc.kind === 'courses';
+    })
     .map((course) => {
       const modules = course.data.modules!.map((moduleId) => {
-        const authoredModule = documents.find(
-          (doc) => doc.kind === 'modules' && doc.data.course === course.data.id && doc.data.id === moduleId,
-        )!;
+        const authoredModule = documents.find((doc) => {
+          return doc.kind === 'modules' && doc.data.course === course.data.id && doc.data.id === moduleId;
+        })!;
         const lessons = authoredModule.data.lessons!.map((lessonId) => {
-          const lesson = documents.find(
-            (doc) => doc.kind === 'lessons' && doc.data.course === course.data.id && doc.data.id === lessonId,
-          )!;
+          const lesson = documents.find((doc) => {
+            return doc.kind === 'lessons' && doc.data.course === course.data.id && doc.data.id === lessonId;
+          })!;
 
           return {
             id: lesson.data.id,
@@ -93,7 +103,9 @@ export function createCourseCatalog(documents: CompiledDocument[]): CourseCatalo
 
         return { id: moduleId, title: authoredModule.data.title, lessons };
       });
-      const lessons = modules.flatMap((module) => module.lessons);
+      const lessons = modules.flatMap((module) => {
+        return module.lessons;
+      });
 
       return {
         id: course.data.id,
@@ -102,11 +114,13 @@ export function createCourseCatalog(documents: CompiledDocument[]): CourseCatalo
         baseline: course.data.baseline,
         modules,
         lessons,
-        experiments: (course.data.experiments ?? []).map((experiment) => ({
-          id: experiment.id,
-          title: experiment.title,
-          html: experiment.html!,
-        })),
+        experiments: (course.data.experiments ?? []).map((experiment) => {
+          return {
+            id: experiment.id,
+            title: experiment.title,
+            html: experiment.html!,
+          };
+        }),
       };
     });
 }

@@ -47,7 +47,9 @@ export default function CourseOverview({ courseId, publishedLessonIds }: Props) 
         }
       });
 
-    return () => controller.abort();
+    return () => {
+      return controller.abort();
+    };
   }, [courseId]);
 
   const state = result?.courseId === courseId ? result.state : undefined;
@@ -63,7 +65,12 @@ export default function CourseOverview({ courseId, publishedLessonIds }: Props) 
       )}
       {state && (
         <p className="text-[0.85rem] text-fd-muted-foreground">
-          {Object.values(state.completions).filter((r) => r.value.completed).length} lessons completed
+          {
+            Object.values(state.completions).filter((r) => {
+              return r.value.completed;
+            }).length
+          }
+          {' lessons completed'}
         </p>
       )}
       {resumeIsPublished && (

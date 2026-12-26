@@ -1,12 +1,14 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
-import prettier from 'eslint-config-prettier/flat';
+import nextTypeScript from 'eslint-config-next/typescript';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
-  prettier,
+  ...nextTypeScript,
   globalIgnores([
     '.next/**',
+    '.next-local/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
@@ -14,6 +16,13 @@ const eslintConfig = defineConfig([
     'dist/**',
     'docs/**',
   ]),
+  eslintConfigPrettier,
+  {
+    rules: {
+      'arrow-body-style': ['error', 'always'],
+      curly: ['error', 'all'],
+    },
+  },
 ]);
 
 export default eslintConfig;

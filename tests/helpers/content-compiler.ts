@@ -91,12 +91,14 @@ export async function validateDocuments(
     };
   });
   const compiled = await Promise.all(
-    parsed.map(async (doc) => ({
-      path: doc.path,
-      kind: doc.kind as CompiledDocument['kind'],
-      data: doc.data,
-      ...(await compileMarkdown(doc.text)),
-    })),
+    parsed.map(async (doc) => {
+      return {
+        path: doc.path,
+        kind: doc.kind as CompiledDocument['kind'],
+        data: doc.data,
+        ...(await compileMarkdown(doc.text)),
+      };
+    }),
   );
   return validateCompiledDocuments(compiled, assetPaths, publicUrls);
 }

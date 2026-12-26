@@ -35,7 +35,11 @@ export async function PUT(request: Request, { params }: RouteContext<'/api/cours
     const expected = validate.version(body.expectedVersion);
     const value = validate.resume(body.value);
 
-    if (!course.lessons.some((lesson) => lesson.id === value.lessonId)) {
+    if (
+      !course.lessons.some((lesson) => {
+        return lesson.id === value.lessonId;
+      })
+    ) {
       return json({ error: 'Lesson not found.' }, 404);
     }
 
@@ -48,13 +52,22 @@ export async function PUT(request: Request, { params }: RouteContext<'/api/cours
     const { heading } = value;
     const { headings, contents } = page.data.structuredData;
 
-    if (heading !== null && !headings.some(({ id }) => id === heading)) {
+    if (
+      heading !== null &&
+      !headings.some(({ id }) => {
+        return id === heading;
+      })
+    ) {
       // Earlier clients can use an empty heading for a lesson's introduction.
       const hasIntro =
         heading === '' &&
         contents
-          .filter((entry) => !entry.heading)
-          .map((entry) => entry.content)
+          .filter((entry) => {
+            return !entry.heading;
+          })
+          .map((entry) => {
+            return entry.content;
+          })
           .join('\n').length > 0;
       if (!hasIntro) {
         return json({ error: 'Heading not found in lesson.' }, 400);

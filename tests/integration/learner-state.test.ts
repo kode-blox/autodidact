@@ -44,10 +44,13 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
     child.stderr?.resume();
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
-      if (child.exitCode !== null || child.signalCode !== null)
+      if (child.exitCode !== null || child.signalCode !== null) {
         throw new Error('The test application exited during startup.');
+      }
       try {
-        if ((await fetch(`${origin}/api/health`)).status === 200) return child;
+        if ((await fetch(`${origin}/api/health`)).status === 200) {
+          return child;
+        }
       } catch {
         /* The listener may not be ready yet. */
       }
@@ -57,7 +60,9 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
   }
 
   async function stopApp(child: ChildProcess) {
-    if (child.exitCode !== null || child.signalCode !== null) return;
+    if (child.exitCode !== null || child.signalCode !== null) {
+      return;
+    }
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
         child.kill('SIGKILL');
@@ -102,7 +107,9 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
   try {
     await startApp();
     assert.equal(
-      s3.requests.filter((request) => request.method === 'PUT').length,
+      s3.requests.filter((request) => {
+        return request.method === 'PUT';
+      }).length,
       0,
       'Startup and readiness must not create storage documents.',
     );
@@ -123,7 +130,9 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
     const invalidHeading = await saveResume(0, { lessonId: firstLessonId, heading: 'missing-heading' });
     assert.equal(invalidHeading.status, 400);
     assert.equal(
-      s3.requests.filter((request) => request.method === 'PUT').length,
+      s3.requests.filter((request) => {
+        return request.method === 'PUT';
+      }).length,
       0,
       'Rejected requests must not write learner documents.',
     );
@@ -135,9 +144,24 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
       saveLesson('note', 0, { text: 'First tab note' }),
       saveLesson('note', 0, { text: 'Second tab note' }),
     ]);
-    assert.deepEqual(writes.map((response) => response.status).sort(), [200, 409]);
-    const winner = (await writes.find((response) => response.status === 200)!.json()) as Resource<NoteValue>;
-    const conflict = (await writes.find((response) => response.status === 409)!.json()) as {
+    assert.deepEqual(
+      writes
+        .map((response) => {
+          return response.status;
+        })
+        .sort(),
+      [200, 409],
+    );
+    const winner = (await writes
+      .find((response) => {
+        return response.status === 200;
+      })!
+      .json()) as Resource<NoteValue>;
+    const conflict = (await writes
+      .find((response) => {
+        return response.status === 409;
+      })!
+      .json()) as {
       current: Resource<NoteValue>;
     };
     assert.deepEqual(conflict.current, winner);
@@ -193,8 +217,16 @@ test('S3 learner state survives restart and rejects conflicting updates', { time
     assert.equal((await fetch(`${origin}/api/courses/not-a-course/state`)).status, 404);
     assert.equal((await fetch(`${courseApi}/lessons/not-a-lesson/state`)).status, 404);
     assert.equal(s3.errors.length, 0, 'S3 fixture saw an unexpected request.');
-    assert.ok(s3.requests.some((request) => request.method === 'PUT' && request.ifNoneMatch === '*'));
-    assert.ok(s3.requests.some((request) => request.method === 'PUT' && request.ifMatch));
+    assert.ok(
+      s3.requests.some((request) => {
+        return request.method === 'PUT' && request.ifNoneMatch === '*';
+      }),
+    );
+    assert.ok(
+      s3.requests.some((request) => {
+        return request.method === 'PUT' && request.ifMatch;
+      }),
+    );
     assert.deepEqual([...s3.objects.keys()].sort(), [
       `courses/${courseId}/lessons/${firstLessonId}/completion.json`,
       `courses/${courseId}/lessons/${firstLessonId}/note.json`,

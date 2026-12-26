@@ -27,7 +27,9 @@ export type ResourceKind = 'completion' | 'note' | 'resume';
 
 type Value = CompletionValue | NoteValue | ResumeValue | null;
 
-export const emptyResource = <T>(value: T): Resource<T> => ({ version: 0, value, updatedAt: null });
+export const emptyResource = <T>(value: T): Resource<T> => {
+  return { version: 0, value, updatedAt: null };
+};
 
 export class StateConflict extends Error {
   constructor(public readonly current: Resource<Value>) {

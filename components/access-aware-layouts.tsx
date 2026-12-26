@@ -33,7 +33,9 @@ async function getLogoutUrl(signal: AbortSignal): Promise<string | undefined> {
       redirect: 'error',
       signal,
     });
-    if (response.status !== 204) return;
+    if (response.status !== 204) {
+      return;
+    }
 
     const url = new URL(response.headers.get('X-AutoDidact-Logout-URL') ?? '');
     if (url.protocol === 'https:' && url.origin !== window.location.origin) {

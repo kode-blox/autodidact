@@ -13,10 +13,14 @@ const config: StorageConfig = {
 function transport(send: (command: unknown) => Promise<unknown>): Pick<S3Client, 'send'> {
   return { send } as unknown as Pick<S3Client, 'send'>;
 }
-const failure = (name: string) => Object.assign(new Error(name), { name });
+const failure = (name: string) => {
+  return Object.assign(new Error(name), { name });
+};
 
 test('S3 configuration has explicit required fields and portable defaults', () => {
-  assert.throws(() => storageConfig({}), /AUTODIDACT_S3_BUCKET and AUTODIDACT_S3_REGION/);
+  assert.throws(() => {
+    return storageConfig({});
+  }, /AUTODIDACT_S3_BUCKET and AUTODIDACT_S3_REGION/);
   assert.deepEqual(storageConfig({ AUTODIDACT_S3_BUCKET: 'bucket', AUTODIDACT_S3_REGION: 'region' }), {
     bucket: 'bucket',
     region: 'region',
@@ -38,24 +42,20 @@ test('S3 configuration has explicit required fields and portable defaults', () =
     }).forcePathStyle,
     true,
   );
-  assert.throws(
-    () =>
-      storageConfig({
-        AUTODIDACT_S3_BUCKET: 'bucket',
-        AUTODIDACT_S3_REGION: 'region',
-        AUTODIDACT_S3_USE_PATH_STYLE: 'yes',
-      }),
-    /true or false/,
-  );
-  assert.throws(
-    () =>
-      storageConfig({
-        AUTODIDACT_S3_BUCKET: 'bucket',
-        AUTODIDACT_S3_REGION: 'region',
-        AUTODIDACT_S3_ENDPOINT: 'https://user:secret@example.test',
-      }),
-    /without credentials/,
-  );
+  assert.throws(() => {
+    return storageConfig({
+      AUTODIDACT_S3_BUCKET: 'bucket',
+      AUTODIDACT_S3_REGION: 'region',
+      AUTODIDACT_S3_USE_PATH_STYLE: 'yes',
+    });
+  }, /true or false/);
+  assert.throws(() => {
+    return storageConfig({
+      AUTODIDACT_S3_BUCKET: 'bucket',
+      AUTODIDACT_S3_REGION: 'region',
+      AUTODIDACT_S3_ENDPOINT: 'https://user:secret@example.test',
+    });
+  }, /without credentials/);
   assert.notEqual(documentKey('course/a', 'b'), documentKey('course', 'a/b'));
   assert.notEqual(documentKey('a%2Fb'), documentKey('a/b'));
 });
@@ -82,13 +82,30 @@ test('corrupt, unsupported, and incomplete stored documents fail instead of rese
   for (const body of ['{', 'null', '[]', '{}', '{"formatVersion":2,"value":{}}', '{"formatVersion":1}']) {
     const storage = new S3DocumentStore(
       config,
-      transport(async () => ({ ETag: 'etag', Body: { transformToString: async () => body } })),
+      transport(async () => {
+        return {
+          ETag: 'etag',
+          Body: {
+            transformToString: async () => {
+              return body;
+            },
+          },
+        };
+      }),
     );
     await assert.rejects(storage.read('note.json'));
   }
   const noEtag = new S3DocumentStore(
     config,
-    transport(async () => ({ Body: { transformToString: async () => '{"formatVersion":1,"value":{}}' } })),
+    transport(async () => {
+      return {
+        Body: {
+          transformToString: async () => {
+            return '{"formatVersion":1,"value":{}}';
+          },
+        },
+      };
+    }),
   );
   await assert.rejects(noEtag.read('note.json'), /ETag/);
 });
@@ -101,9 +118,11 @@ test('conditional failures are conflicts and infrastructure failures are errors'
         throw failure(name);
       }),
     );
-    if (name === 'PreconditionFailed' || name === 'ConditionalRequestConflict')
+    if (name === 'PreconditionFailed' || name === 'ConditionalRequestConflict') {
       assert.equal(await storage.write('note.json', {}, 'etag'), false);
-    else await assert.rejects(storage.write('note.json', {}, 'etag'), { name });
+    } else {
+      await assert.rejects(storage.write('note.json', {}, 'etag'), { name });
+    }
   }
 });
 
@@ -147,13 +166,17 @@ test('custom endpoints retry bare ETags only after a rejected quoted conditional
       transport(async (command) => {
         assert.ok(command instanceof PutObjectCommand);
         commands.push(command);
-        if (!acceptBare || command.input.IfMatch === '"original"') throw failure('PreconditionFailed');
+        if (!acceptBare || command.input.IfMatch === '"original"') {
+          throw failure('PreconditionFailed');
+        }
         return {};
       }),
     );
     assert.equal(await storage.write('note.json', { text: 'new' }, '"original"'), acceptBare);
     assert.deepEqual(
-      commands.map((command) => command.input.IfMatch),
+      commands.map((command) => {
+        return command.input.IfMatch;
+      }),
       ['"original"', 'original'],
     );
     assert.equal(commands[0].input.Body, commands[1].input.Body);
@@ -193,7 +216,16 @@ test('real SDK preserves conditional HTTP writes and reads document envelopes', 
     assert.equal(await storage.write('note.json', { text: 'stale' }, original.etag), false);
     assert.deepEqual((await storage.read('note.json'))?.value, { text: 'second' });
     assert.deepEqual(server.errors, []);
-    assert.deepEqual([...new Set(server.requests.map((request) => request.key))], ['health.json', 'note.json']);
+    assert.deepEqual(
+      [
+        ...new Set(
+          server.requests.map((request) => {
+            return request.key;
+          }),
+        ),
+      ],
+      ['health.json', 'note.json'],
+    );
   } finally {
     client.destroy();
     await server.close();

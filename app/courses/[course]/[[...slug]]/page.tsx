@@ -44,7 +44,13 @@ async function getCoursePage({ params }: PageProps<'/courses/[course]/[[...slug]
   const course = publication.getCourse(courseId);
   const [lessonId] = slug;
 
-  if (!course || (lessonId && !course.lessons.some((lesson) => lesson.id === lessonId))) {
+  if (
+    !course ||
+    (lessonId &&
+      !course.lessons.some((lesson) => {
+        return lesson.id === lessonId;
+      }))
+  ) {
     notFound();
   }
 
@@ -85,15 +91,26 @@ export default async function Page(props: PageProps<'/courses/[course]/[[...slug
           key={course.id + '/' + lessonId}
           courseId={course.id}
           lessonId={lessonId}
-          lessonIds={course.lessons.map((lesson) => lesson.id)}
-          headingIds={page.data.structuredData.headings.map((heading) => heading.id)}
-          experiments={course.experiments.map((experiment) => ({
-            id: experiment.id,
-            title: experiment.title,
-          }))}
+          lessonIds={course.lessons.map((lesson) => {
+            return lesson.id;
+          })}
+          headingIds={page.data.structuredData.headings.map((heading) => {
+            return heading.id;
+          })}
+          experiments={course.experiments.map((experiment) => {
+            return {
+              id: experiment.id,
+              title: experiment.title,
+            };
+          })}
         />
       ) : (
-        <CourseOverview courseId={course.id} publishedLessonIds={course.lessons.map((lesson) => lesson.id)} />
+        <CourseOverview
+          courseId={course.id}
+          publishedLessonIds={course.lessons.map((lesson) => {
+            return lesson.id;
+          })}
+        />
       )}
       <DocsBody
         data-lesson-prose={lessonId ? true : undefined}
@@ -108,19 +125,23 @@ export default async function Page(props: PageProps<'/courses/[course]/[[...slug
           <>
             <p>Lessons are always available. Study in order or choose the topic you need.</p>
             {course.baseline && <p className="text-[0.85rem] text-fd-muted-foreground">Baseline: {course.baseline}</p>}
-            {course.modules.map((module) => (
-              <section key={module.id}>
-                <h2>{module.title}</h2>
-                <ol>
-                  {module.lessons.map((lesson) => (
-                    <li key={lesson.id}>
-                      <OverviewLessonLink href={lessonUrl(course.id, lesson.id)}>{lesson.title}</OverviewLessonLink>
-                      <p>{lesson.description}</p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
+            {course.modules.map((module) => {
+              return (
+                <section key={module.id}>
+                  <h2>{module.title}</h2>
+                  <ol>
+                    {module.lessons.map((lesson) => {
+                      return (
+                        <li key={lesson.id}>
+                          <OverviewLessonLink href={lessonUrl(course.id, lesson.id)}>{lesson.title}</OverviewLessonLink>
+                          <p>{lesson.description}</p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              );
+            })}
           </>
         )}
       </DocsBody>

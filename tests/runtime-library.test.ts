@@ -7,7 +7,12 @@ import { createRuntimeCollections } from '@/lib/content/runtime';
 
 async function library() {
   const root = await mkdtemp(path.join(tmpdir(), 'autodidact-runtime-'));
-  return { root, close: () => rm(root, { recursive: true, force: true }) };
+  return {
+    root,
+    close: () => {
+      return rm(root, { recursive: true, force: true });
+    },
+  };
 }
 
 async function fixture(root: string, course: string) {
@@ -53,12 +58,18 @@ test('course trees compile their own lessons, headings, Markdown exports, and pu
     ] as const) {
       const result = await createRuntimeCollections(mounted.root);
       assert.deepEqual(
-        result.courseDocuments.entries.map((entry) => entry.id),
+        result.courseDocuments.entries.map((entry) => {
+          return entry.id;
+        }),
         [course],
       );
       const lesson = result.lessonDocuments.entries[0];
       assert.equal(lesson.course, course);
-      assert.ok(lesson.structuredData.headings.some((heading) => heading.id === 'runtime-heading'));
+      assert.ok(
+        lesson.structuredData.headings.some((heading) => {
+          return heading.id === 'runtime-heading';
+        }),
+      );
       assert.match(await lesson.getText('processed'), /Searchable personal content/);
       assert.deepEqual(lesson.publicUrls, ['/course-assets/course%20notes.txt']);
     }

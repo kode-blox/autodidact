@@ -41,7 +41,9 @@ async function course(root: string, id: string, revision: string, external = fal
 
 async function fixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'autodidact-external-'));
-  context.after(async () => rm(root, { recursive: true, force: true }));
+  context.after(async () => {
+    return rm(root, { recursive: true, force: true });
+  });
   const app = path.join(root, 'app');
   await course(app, 'getting-started', 'bundled');
   const current = path.join(root, 'current');
@@ -65,7 +67,9 @@ async function activeFixture(context: TestContext) {
   const files = await fixture(context);
   const revisionA = path.join(files.root, 'revision-a');
   await course(revisionA, 'ue584', 'alpha', true);
-  if (!(await files.point('revision-a'))) return;
+  if (!(await files.point('revision-a'))) {
+    return;
+  }
   const library = await createCourseLibrary(files.app, files.external);
   await library.refresh();
   assert.equal(library.getSnapshot().getCourse('ue584')?.title, 'Course alpha');
@@ -84,18 +88,24 @@ test('a valid external checkout replaces the bundled fallback after an initially
   await library.refresh();
   const bundled = library.getSnapshot();
   assert.deepEqual(
-    bundled.catalog.map((entry) => entry.id),
+    bundled.catalog.map((entry) => {
+      return entry.id;
+    }),
     ['getting-started'],
   );
   assert.equal(bundled.externalEnabled, true);
   assert.equal(bundled.isExternal, false);
 
   await course(path.join(files.root, 'revision-a'), 'ue584', 'alpha', true);
-  if (!(await files.point('revision-a'))) return;
+  if (!(await files.point('revision-a'))) {
+    return;
+  }
   await library.refresh();
   const accepted = library.getSnapshot();
   assert.deepEqual(
-    accepted.catalog.map((entry) => entry.id),
+    accepted.catalog.map((entry) => {
+      return entry.id;
+    }),
     ['ue584'],
   );
   assert.equal(accepted.getCourse('ue584')?.title, 'Course alpha');
@@ -109,13 +119,17 @@ test('a valid external checkout replaces the bundled fallback after an initially
 
 test('invalid or missing revisions withdraw external courses and can recover at the same path', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library } = files;
 
   const broken = await course(path.join(files.root, 'revision-b'), 'ue584', 'beta', true);
   const moduleFile = path.join(broken, 'modules/gpu/module.md');
   await writeFile(moduleFile, "---\nid: '05'\ncourse: ue584\ntitle: Broken\nlessons: ['missing']\n---");
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   const unavailable = library.getSnapshot();
   assertEmptyPublication(unavailable);
@@ -128,14 +142,18 @@ test('invalid or missing revisions withdraw external courses and can recover at 
   await rm(files.current, { force: true });
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   assert.equal(library.getSnapshot().getCourse('ue584')?.title, 'Course beta');
 });
 
 test('an unavailable checkout withdraws its Markdown, experiments and downloads after pruning', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library, revisionA } = files;
   const accepted = library.getSnapshot();
   assert.equal(Buffer.from(accepted.assets.get(assetUrl)!).toString(), 'Download alpha');
@@ -144,14 +162,18 @@ test('an unavailable checkout withdraws its Markdown, experiments and downloads 
   assert.equal(accepted.getCourse('ue584')?.experiments[0].html, '<h1>Experiment alpha</h1>');
 
   await mkdir(path.join(files.root, 'revision-b'), { recursive: true });
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await rm(revisionA, { recursive: true });
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
   assert.equal(library.getSnapshot().getCourse('ue584'), undefined);
 
   await course(path.join(files.root, 'revision-c'), 'ue584', 'gamma', true);
-  if (!(await files.point('revision-c'))) return;
+  if (!(await files.point('revision-c'))) {
+    return;
+  }
   await Promise.all([library.refresh(), library.refresh(), library.refresh()]);
   const replacement = library.getSnapshot();
   assert.equal(replacement.getCourse('ue584')?.title, 'Course gamma');
@@ -161,27 +183,35 @@ test('an unavailable checkout withdraws its Markdown, experiments and downloads 
 
 test('external duplicate course identities reject the whole candidate', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library } = files;
   const revisionB = path.join(files.root, 'revision-b');
   await course(revisionB, 'ue584', 'beta', true);
   const duplicate = path.join(revisionB, 'courses', 'duplicate');
   await mkdir(duplicate);
   await writeFile(path.join(duplicate, 'course.md'), '---\nid: ue584\ntitle: Duplicate\nmodules: []\n---');
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
 });
 
 test('a missing referenced asset rejects a candidate until the same revision can be read completely', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library } = files;
   const revisionB = path.join(files.root, 'revision-b');
   await course(revisionB, 'ue584', 'beta', true);
   const asset = path.join(revisionB, 'public/course-assets/unreal-engine', assetName);
   await rm(asset);
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
   await writeFile(asset, 'Download beta');
@@ -192,10 +222,14 @@ test('a missing referenced asset rejects a candidate until the same revision can
 
 test('an explicitly empty external library leaves the active catalog empty', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library } = files;
   await mkdir(path.join(files.root, 'revision-b/courses'), { recursive: true });
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
   await rm(files.current, { force: true });
@@ -205,7 +239,9 @@ test('an explicitly empty external library leaves the active catalog empty', asy
 
 test('a symlink inside the external asset tree cannot publish files from outside the checkout', async (context) => {
   const files = await activeFixture(context);
-  if (!files) return;
+  if (!files) {
+    return;
+  }
   const { library } = files;
   const revisionB = path.join(files.root, 'revision-b');
   await course(revisionB, 'ue584', 'beta', true);
@@ -221,7 +257,9 @@ test('a symlink inside the external asset tree cannot publish files from outside
     }
     throw error;
   }
-  if (!(await files.point('revision-b'))) return;
+  if (!(await files.point('revision-b'))) {
+    return;
+  }
   await library.refresh();
   assertEmptyPublication(library.getSnapshot());
 });
@@ -232,7 +270,9 @@ test('configuration off compiles only bundled courses', async (context) => {
   const library = await createCourseLibrary(files.app);
   assert.equal(library.getSnapshot().externalEnabled, false);
   assert.deepEqual(
-    library.getSnapshot().catalog.map((entry) => entry.id),
+    library.getSnapshot().catalog.map((entry) => {
+      return entry.id;
+    }),
     ['getting-started'],
   );
   const accepted = library.getSnapshot();
@@ -245,7 +285,9 @@ test('an ordinary external directory recovers from missing and invalid input wit
   const checkout = path.join(files.root, 'checkout');
   const coursesDir = path.join(checkout, 'courses');
   const library = await createCourseLibrary(files.app, coursesDir);
-  const search = createFromSource(async () => library.getSnapshot().source);
+  const search = createFromSource(async () => {
+    return library.getSnapshot().source;
+  });
   const markdown = createDocsLlms(library.getSnapshot);
   const bundled = library.getSnapshot();
   await library.refresh();
@@ -265,11 +307,17 @@ test('an ordinary external directory recovers from missing and invalid input wit
   assert.equal(accepted.getCourse('ue584')?.title, 'Course alpha');
   assert.equal(accepted.getCourse('getting-started'), undefined);
   assert.deepEqual(
-    getPublicationTree(accepted).children.map((node) => node.name),
+    getPublicationTree(accepted).children.map((node) => {
+      return node.name;
+    }),
     ['Course alpha'],
   );
   assert.equal(accepted.source.getPage(['getting-started', '05-02']), undefined);
-  assert.ok((await search.search('alpha')).some((result) => result.url.startsWith('/courses/ue584')));
+  assert.ok(
+    (await search.search('alpha')).some((result) => {
+      return result.url.startsWith('/courses/ue584');
+    }),
+  );
   assert.deepEqual(await search.search('bundled'), []);
   const index = await markdown.index();
   assert.match(index, /\/courses\/ue584/);

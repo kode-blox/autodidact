@@ -29,6 +29,8 @@ export function createCourseSource({ courseDocuments, lessonDocuments }: CourseC
       lessons: toFumadocsSource(lessonDocuments.entries, []),
     },
     plugins: [lucideIconsPlugin()],
-    slugs: (file) => (file.type === 'courses' ? [file.data.id] : [file.data.course, file.data.id]),
+    slugs: (file) => {
+      return file.type === 'courses' ? [file.data.id] : [file.data.course, file.data.id];
+    },
   });
 }
